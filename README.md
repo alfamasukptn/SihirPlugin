@@ -1,16 +1,29 @@
 # Sihir
 
-Plugin Minecraft bertema sihir untuk **Paper 1.21.11**. Pemain memakai skill dengan sistem **mana** (maksimum 100), dan semua pengaturan bisa diubah lewat **GUI** tanpa edit file.
+Minigame **battle royale bertema sihir** untuk **Paper 1.21.11**. Pemain di-RTP ke arena dengan border yang terus menyempit, mencari chest berisi gear dan **buku skill**, lalu memakai skill dengan **mengucapkan namanya lewat voice chat**. Setiap skill memakai **mana** (maksimum 100). Semua pengaturan ada di **GUI**.
 
-> Status: versi awal (0.1.0). Belum ada integrasi voice chat.
+> Status: versi 0.3.0. Belum diuji di server sungguhan, jadi laporkan bug lewat Issues.
 
-## Fitur
+## Alur game
 
-- 5 skill sihir dengan mana cost, cooldown, dan power yang bisa diatur
-- Mana dengan batas keras 100, regen otomatis, tampil sebagai bossbar
-- GUI pengaturan untuk admin (`/sihir settings`)
-- Tongkat sihir: klik kanan untuk memakai skill, Shift + klik kanan untuk ganti skill
-- Semua pengaturan tersimpan otomatis ke `config.yml`
+1. Admin menjalankan `/sihir start`. Semua pemain online (kecuali yang spectator) ikut.
+2. Pemain di-RTP ke titik acak di dalam border awal (default 500x500) dengan jarak antarpemain. Inventory dikosongkan.
+3. Chest acak sudah tersebar di arena. Ada hitung mundur, lalu game mulai.
+4. Masa tanpa PvP (default 60 detik), lalu PvP aktif.
+5. Border menyempit bertahap. Tiap penyempitan memunculkan chest baru di dalam border. Pemain di luar border terkena damage.
+6. Pemain yang mati menjadi spectator. Pemain terakhir yang hidup menang. Border dan chest dibersihkan otomatis.
+
+## Loot chest
+
+Tiap chest berisi 3-6 item acak dari tabel berbobot:
+
+- **Armor**: chainmail, iron, diamond (langka)
+- **Senjata**: stone/iron/diamond sword, iron axe, bow, crossbow, arrow, shield
+- **Makanan**: cooked beef, bread, golden apple, golden carrot, enchanted golden apple (sangat langka)
+- **Utilitas**: cobweb, water/lava bucket, ender pearl, TNT, flint and steel, snowball, cobblestone, oak planks, fishing rod, totem
+- **Ramuan lempar**: healing dan swiftness
+- **Botol Mana**: botol air yang memulihkan mana saat diminum (default +40)
+- **Buku Sihir**: buku skill acak
 
 ## Skill
 
@@ -22,113 +35,93 @@ Plugin Minecraft bertema sihir untuk **Paper 1.21.11**. Pemain memakai skill den
 | Blink | `blink` | 30 | 5s | Teleport jarak pendek ke arah pandang |
 | Gale Burst | `gale_burst` | 35 | 6s | Ledakan angin yang mendorong musuh dalam radius 5 blok |
 
-Angka di atas adalah nilai default dan bisa diubah lewat GUI.
+Arti **power**: kecepatan dash (Wind Dash), kekuatan lompat (Wind Jump), radius dengan damage = power × 1.5 (Stun Slam), jarak teleport (Blink), kekuatan dorongan (Gale Burst).
 
-Arti kolom **power** tiap skill:
-
-| Skill | Power berarti |
-|---|---|
-| Wind Dash | Kecepatan dash |
-| Wind Jump | Kekuatan lompat |
-| Stun Slam | Radius (blok); damage = power × 1.5 |
-| Blink | Jarak teleport (blok) |
-| Gale Burst | Kekuatan dorongan |
+Skill hanya bisa dipakai kalau buku skill-nya ada di inventory (atau dipegang, lihat `book.location`).
 
 ## Kebutuhan
 
-- Server **Paper 1.21.11**
-- **Java 21**
+- Server **Paper 1.21.11** dan **Java 21**
+- Plugin **[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)** di server, dan **mod Simple Voice Chat di setiap pemain**
+- **Model Vosk** (pengenalan suara offline)
+- Server perlu internet saat pertama menyala (Paper mengunduh library Vosk dari Maven Central)
+
+Library Vosk menyertakan native library untuk Windows, Linux, dan macOS x86_64. ARM belum didukung.
 
 ## Instalasi
 
-1. Build plugin (lihat bagian Build) atau ambil file `.jar`-nya.
-2. Taruh `.jar` di folder `plugins/` server.
-3. Jalankan ulang server.
-4. Ubah `plugins/Sihir/config.yml` atau pakai GUI in-game.
+1. Taruh `Sihir.jar` dan Simple Voice Chat di folder `plugins/`.
+2. Unduh model Vosk bahasa Inggris kecil, misalnya `vosk-model-small-en-us-0.15`, dari <https://alphacephei.com/vosk/models>.
+3. Ekstrak dan ganti nama foldernya menjadi `model`, lalu taruh di `plugins/Sihir/model/`. Folder `am`, `conf`, dan `graph` harus langsung ada di dalam `model/`.
+4. Jalankan server. Log akan menampilkan "Model suara dimuat".
+5. Opsional: set `loot.chance: 0` di `config.yml` supaya buku tidak ikut muncul di chest vanilla.
 
-## Build
+## Perintah (semua admin kecuali `/sihir mana`)
 
-```bash
-gradle build
-```
+| Perintah | Fungsi |
+|---|---|
+| `/sihir start` | Mulai game |
+| `/sihir stop` | Hentikan game |
+| `/sihir setcenter [reset]` | Jadikan posisimu pusat arena (reset = spawn dunia) |
+| `/sihir game` | GUI pengaturan game |
+| `/sihir settings` | GUI pengaturan skill dan mana |
+| `/sihir book <skill> [pemain]` | Memberi buku skill |
+| `/sihir bottle [pemain]` | Memberi Botol Mana |
+| `/sihir cast <skill>`, `/sihir wand` | Memakai skill tanpa suara (testing) |
+| `/sihir mana` | Melihat mana (semua pemain) |
 
-Hasilnya ada di `build/libs/`. Kalau ingin memakai Gradle wrapper, jalankan `gradle wrapper` sekali terlebih dahulu, lalu gunakan `./gradlew build`.
-
-## Perintah
-
-| Perintah | Fungsi | Permission |
-|---|---|---|
-| `/sihir wand` | Mengambil tongkat sihir | `sihir.use` |
-| `/sihir cast <skill>` | Memakai skill langsung lewat ID | `sihir.use` |
-| `/sihir mana` | Melihat mana saat ini | `sihir.use` |
-| `/sihir settings` | Membuka GUI pengaturan | `sihir.admin` |
-
-`sihir.use` aktif untuk semua pemain secara default. `sihir.admin` hanya untuk OP.
-
-## Cara pakai tongkat sihir
-
-1. Jalankan `/sihir wand`.
-2. Pegang tongkat di tangan utama.
-3. **Klik kanan** untuk memakai skill terpilih.
-4. **Shift + klik kanan** untuk ganti skill.
+Permission: `sihir.admin` (default OP) dan `sihir.use` (default semua).
 
 ## GUI pengaturan
 
-Buka dengan `/sihir settings`. Tiap baris adalah satu skill:
+**`/sihir game`**: jumlah pemain minimum, hitung mundur, masa tanpa PvP, jumlah chest, chest baru per fase, ukuran border awal dan akhir, jumlah fase, jeda dan lama tiap penyempitan, damage border, mana per Botol Mana. Ada tombol Mulai dan Hentikan game.
 
-- **Klik ikon skill**: aktifkan / nonaktifkan
-- **Mana cost**, **Cooldown**, **Power**: klik kiri untuk menambah, klik kanan untuk mengurangi, Shift untuk ×5
-- Baris bawah: **mana maksimum** (maks 100) dan **regen mana per detik**
+**`/sihir settings`**: tiap skill (aktif/nonaktif, mana cost, cooldown, power), mana maksimum (maks 100), regen mana, dan peluang buku di chest vanilla. Ada tombol menuju pengaturan game.
 
-Perubahan langsung tersimpan ke `config.yml`.
+Klik kiri menambah, klik kanan mengurangi, Shift untuk ×5. Semua tersimpan otomatis ke `config.yml`.
+
+## Border menyempit
+
+Ukuran tiap fase dihitung linear dari ukuran awal ke ukuran akhir. Contoh default: 500 → 40 dalam 5 fase, tiap fase menunggu 90 detik lalu menyempit selama 60 detik.
 
 ## Konfigurasi
 
-```yaml
-mana:
-  max: 100            # batas keras 100
-  regen-per-second: 5.0
+Semua opsi ada di `config.yml` (lihat komentar di dalamnya): `mana`, `skills`, `book`, `loot`, `voice`, dan `game`.
 
-skills:
-  wind_dash:
-    enabled: true
-    mana-cost: 20
-    cooldown: 3.0
-    power: 1.8
-  # ... skill lainnya
-```
+Pengenalan suara dibatasi ke daftar `voice.phrases`. Kalau pelafalanmu sering salah dikenali, tambahkan alias, misalnya `["wind dash", "win dash"]`.
+
+## Build
+
+Build otomatis lewat GitHub Actions (`.github/workflows/build.yml`): push ke `main`, lalu ambil artifact **Sihir** di tab Actions. Push tag `v*` untuk membuat Release otomatis. Build lokal: `gradle build`.
 
 ## Struktur proyek
 
 ```
 src/main/java/com/sihir/
-├── SihirPlugin.java     # entry point
-├── ManaManager.java     # mana, regen, bossbar
-├── Skill.java           # kelas dasar skill
-├── Skills.java          # implementasi tiap skill
-├── SkillManager.java    # cast, cooldown, pemilihan skill
-├── WandListener.java    # tongkat sihir dan anti fall damage
-├── SettingsGUI.java     # GUI pengaturan
-└── SihirCommand.java    # command /sihir
-src/main/resources/
-├── plugin.yml
-└── config.yml
+├── SihirPlugin.java       # entry point
+├── GameManager.java       # alur game: RTP, chest, border, eliminasi
+├── GameListener.java      # kematian, freeze countdown, grace PvP
+├── GameLoot.java          # tabel loot chest
+├── GameSettingsGUI.java   # GUI pengaturan game
+├── ManaManager.java       # mana, regen, bossbar
+├── ManaBottle.java        # Botol Mana
+├── Skill.java / Skills.java / SkillManager.java
+├── BookManager.java       # buku skill
+├── LootListener.java      # buku di loot chest vanilla
+├── SihirVoice.java        # Simple Voice Chat + Vosk
+├── WandListener.java      # tongkat admin, anti fall damage
+├── SettingsGUI.java       # GUI pengaturan skill
+└── SihirCommand.java
 ```
 
-## Menambah skill baru
+## Menambah skill atau loot
 
-1. Buat kelas baru di `Skills.java` yang meng-extend `Skill` dan implementasikan `cast(Player, double power)`. Kembalikan `true` jika skill berhasil dipakai.
-2. Daftarkan di konstruktor `SkillManager` dengan `register(new Skills.NamaSkill(plugin))`.
-3. Tambahkan entri di `config.yml` di bawah `skills:` dengan `enabled`, `mana-cost`, `cooldown`, dan `power`.
-
-GUI menampilkan maksimal 5 skill; untuk lebih banyak, perbesar layout di `SettingsGUI`.
+- **Skill baru**: kelas di `Skills.java` (extend `Skill`), daftarkan di `SkillManager`, tambah entri di `config.yml` pada `skills:` dan `voice.phrases:`.
+- **Loot baru**: tambah baris `add(bobot, Material.X, min, max)` di konstruktor `GameLoot`.
 
 ## Rencana
 
-- [ ] Aktivasi skill lewat suara (Simple Voice Chat + pengenalan kata kunci)
 - [ ] Skill tambahan: Wind Barrier, Gust Pull, Lightning Call, Frost Nova, Mana Shield
-- [ ] Penyimpanan mana dan skill terpilih antar sesi
-
-## Catatan
-
-`SkillManager.cast(Player, String id)` adalah titik masuk untuk semua aktivasi skill (tongkat, command, dan nanti voice), jadi integrasi baru cukup memanggil fungsi itu.
+- [ ] Lobby dan antrean pemain sebelum game
+- [ ] Simpan dan kembalikan inventory pemain setelah game
+- [ ] Dukungan model suara bahasa lain

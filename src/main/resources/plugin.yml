@@ -1,0 +1,17 @@
+name: Sihir
+version: 0.3.0
+main: com.sihir.SihirPlugin
+api-version: '1.21'
+description: Minigame battle royale bertema sihir dengan mana, buku skill, dan aktivasi suara
+softdepend: [voicechat]
+libraries:
+  - com.alphacephei:vosk:0.3.45
+commands:
+  sihir:
+    description: Menu utama plugin Sihir
+    usage: /sihir <start|stop|setcenter|game|settings|book|bottle|mana|wand|cast>
+permissions:
+  sihir.use:
+    default: true
+  sihir.admin:
+    default: op
