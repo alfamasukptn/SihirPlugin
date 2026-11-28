@@ -1,0 +1,31 @@
+# Bisa diubah lewat GUI: /sihir settings
+mana:
+  max: 100            # batas keras 100
+  regen-per-second: 5.0
+
+skills:
+  wind_dash:
+    enabled: true
+    mana-cost: 20
+    cooldown: 3.0
+    power: 1.8        # kecepatan dash
+  wind_jump:
+    enabled: true
+    mana-cost: 25
+    cooldown: 4.0
+    power: 1.1        # kekuatan lompat
+  stun_slam:
+    enabled: true
+    mana-cost: 40
+    cooldown: 8.0
+    power: 5.0        # radius (blok); damage = power x 1.5
+  blink:
+    enabled: true
+    mana-cost: 30
+    cooldown: 5.0
+    power: 10.0       # jarak teleport
+  gale_burst:
+    enabled: true
+    mana-cost: 35
+    cooldown: 6.0
+    power: 1.8        # kekuatan dorongan

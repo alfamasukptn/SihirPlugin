@@ -1,0 +1,14 @@
+name: Sihir
+version: 0.1.0
+main: com.sihir.SihirPlugin
+api-version: '1.21'
+description: Plugin skill sihir dengan sistem mana
+commands:
+  sihir:
+    description: Menu utama plugin Sihir
+    usage: /sihir <wand|cast|settings|mana>
+permissions:
+  sihir.use:
+    default: true
+  sihir.admin:
+    default: op
